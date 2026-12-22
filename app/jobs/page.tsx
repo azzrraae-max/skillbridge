@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 
 const jobs = [
   {
@@ -45,7 +46,11 @@ const jobs = [
   },
 ];
 
-export default function JobsPage() {
+function JobsContent() {
+  const params = useParams();
+  const router = useRouter();
+  const id = String(params?.id ?? "");
+
   const [search, setSearch] = useState("");
   const [selectedJob, setSelectedJob] = useState<any>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -59,13 +64,23 @@ export default function JobsPage() {
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-6xl">
-        <a href="/" className="font-semibold text-blue-700">
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="font-semibold text-blue-700"
+        >
           ← Kembali ke Beranda
-        </a>
+        </button>
 
         <h1 className="mt-6 text-4xl font-extrabold text-slate-900">
           Cari Pekerjaan
         </h1>
+
+        {id && (
+          <p className="mt-2 text-sm text-slate-500">
+            ID yang dipilih: {id}
+          </p>
+        )}
 
         <p className="mt-3 text-slate-600">
           Temukan pekerjaan yang sesuai dengan kemampuan dan minatmu.
@@ -111,7 +126,6 @@ export default function JobsPage() {
                 {job.description}
               </p>
 
-              
               <div className="mt-5 flex flex-wrap gap-3">
                 <a
                   href={`/jobs/${index}`}
@@ -121,6 +135,7 @@ export default function JobsPage() {
                 </a>
 
                 <button
+                  type="button"
                   onClick={() => {
                     setSelectedJob(job);
                     setSubmitted(false);
@@ -152,20 +167,20 @@ export default function JobsPage() {
                   Lamaran untuk posisi {selectedJob.title} berhasil disiapkan.
                 </p>
                 <button
+                  type="button"
                   onClick={() => setSelectedJob(null)}
                   className="mt-6 rounded-lg bg-blue-700 px-5 py-3 font-semibold text-white"
                 >
                   Tutup
                 </button>
               </div>
-
             ) : (
               <>
                 <h2 className="text-2xl font-bold text-slate-900">
                   Form Lamaran
                 </h2>
 
-                <p className="mt-2 text-blue-700 font-medium">
+                <p className="mt-2 font-medium text-blue-700">
                   {selectedJob.title}
                 </p>
 
@@ -247,5 +262,13 @@ export default function JobsPage() {
         </div>
       )}
     </main>
+  );
+}
+
+export default function JobsPage() {
+  return (
+    <Suspense fallback={<div className="p-8 text-slate-600">Memuat...</div>}>
+      <JobsContent />
+    </Suspense>
   );
 }
