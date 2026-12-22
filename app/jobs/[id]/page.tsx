@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useParams, useRouter } from "next/navigation";
 
 const jobs = [
@@ -81,10 +82,10 @@ const jobs = [
   },
 ];
 
-export default function JobDetailPage() {
+function JobDetailContent() {
   const params = useParams();
   const router = useRouter();
-  const id = String(params.id);
+  const id = String(params?.id ?? "");
 
   const job = jobs[Number(id)];
 
@@ -177,5 +178,13 @@ export default function JobDetailPage() {
         </button>
       </div>
     </main>
+  );
+}
+
+export default function JobDetailPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: "40px" }}>Memuat...</div>}>
+      <JobDetailContent />
+    </Suspense>
   );
 }
